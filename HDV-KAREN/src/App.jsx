@@ -1,8 +1,9 @@
+
 import { useState } from "react";
 
 import Header from "./components/Header";
-import FormularioDatos from "./components/FormularioDatos";
 import FormacionAcademica from "./components/FormularioAcademico";
+import FormularioDatos from "./components/FormularioDatos";
 import ExperienciaLaboral from "./components/FormularioExperiencia";
 import VistaPrevia from "./components/VistaPrevia";
 import Footer from "./components/Footer";
@@ -14,7 +15,6 @@ function App() {
 
     // Datos compartidos
     const [persona, setPersona] = useState({
-
         // Datos personales
         foto: null,
         nombre: "",
@@ -30,61 +30,221 @@ function App() {
         institucion: "",
         titulo: "",
         anio: "",
+
         cursos: [],
 
         // Experiencia laboral
-        empresa: "",
-        cargo: "",
-        tiempo: "",
-        funcion: [],
-        habilidades: [],
-        
+        experiencias: [],
     });
 
-    //conectar react con flask
-    const guardarhojavida = async () => {
-
-        try{
+    // Guardar hoja de vida
+    const guardarHojavida = async () => {
+        try {
             const datosapi = {
-
-                nombre:persona.nombre,
-                edad:persona.edad,
-                ciudad:persona.ciudad,
-                correo:persona.correo,
-                fotografia:persona.foto,
-                programa:persona.programa,
-                ficha:persona.ficha,
-                jornada:persona.jornada
-
+                nombre: persona.nombre,
+                edad: persona.edad,
+                ciudad: persona.ciudad,
+                correo: persona.correo,
+                fotografia: null,
+                programa: persona.programa,
+                ficha: persona.ficha,
+                jornada: persona.jornada,
             };
 
             const respuesta = await fetch(
                 "http://127.0.0.1:5000/api/registrohv",
                 {
-                    method:"POST",
-                    headers:{
-                        "content-Type": "application/json"
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
                     },
-
-                    body: JSON.stringify(datosapi)
+                    body: JSON.stringify(datosapi),
                 }
             );
+
             const resultado = await respuesta.json();
 
-            console.log("Respuesta realizada",resultado);
+            console.log("Respuesta realizada:", resultado);
 
+            if (!respuesta.ok) {
+                alert(resultado.mensaje || "Error al guardar la hoja de vida");
+                return null;
+            }
 
-        }catch (error){
-            console.error(
-                "error al conectar con flask",error
+            return resultado.id;
+        } catch (error) {
+            console.error("Error al conectar con Flask:", error);
+            return null;
+        }
+    };
+
+    // Guardar estudios
+    const guardarformacion = async (idHojaVida) => {
+        try {
+            const datosapi = {
+                nivel: persona.nivel,
+                institucion: persona.institucion,
+                titulo: persona.titulo,
+                anio_graduacion: persona.anio,
+            };
+
+            const respuesta = await fetch(
+                `http://127.0.0.1:5000/api/hojas-vida/${idHojaVida}/estudios`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(datosapi),
+                }
             );
+
+            const resultado = await respuesta.json();
+
+            console.log("Estudio registrado:", resultado);
+
+            if (!respuesta.ok) {
+                console.error("Error del servidor:", resultado);
+                return null;
+            }
+
+            return resultado.id;
+        } catch (error) {
+            console.error("Error al registrar estudio:", error);
+            return null;
+        }
+    };
+
+    // Guardar cursos
+    const guardarCursos = async (idHojaVida) => {
+        for (const curso of persona.cursos) {
+            try {
+                const respuesta = await fetch(
+                    `http://127.0.0.1:5000/api/hojas-vida/${idHojaVida}/cursos`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            nombre: curso,
+                        }),
+                    }
+                );
+
+                const resultado = await respuesta.json();
+
+                console.log("Curso registrado:", resultado);
+
+                if (!respuesta.ok) {
+                    console.error("Error del servidor:", resultado);
+                }
+            } catch (error) {
+                console.error("Error al registrar curso:", error);
+            }
+        }
+    };
+
+    // Guardar experiencia
+    const guardarExperiencia = async (idHojaVida, experiencia) => {
+        try {
+            const datosapi = {
+                empresa: experiencia.empresa,
+                cargo: experiencia.cargo,
+                tiempo: experiencia.tiempo,
+                funciones: Array.isArray(experiencia.funcion)
+                    ? experiencia.funcion.join(", ")
+                    : experiencia.funcion,
+            };
+
+            const respuesta = await fetch(
+                `http://127.0.0.1:5000/api/hojas-vida/${idHojaVida}/experiencias`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(datosapi),
+                }
+            );
+
+            const resultado = await respuesta.json();
+
+            console.log("Experiencia registrada:", resultado);
+
+            if (!respuesta.ok) {
+                console.error("Error del servidor:", resultado);
+                return null;
+            }
+
+            return resultado.id;
+        } catch (error) {
+            console.error("Error al registrar experiencia:", error);
+            return null;
+        }
+    };
+
+    // Guardar habilidades
+    const guardarHabilidades = async (idExperiencia, habilidades) => {
+        for (const habilidad of habilidades || []) {
+            try {
+                const respuesta = await fetch(
+                    `http://127.0.0.1:5000/api/experiencias/${idExperiencia}/habilidades`,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            nombre: habilidad,
+                        }),
+                    }
+                );
+
+                const resultado = await respuesta.json();
+
+                console.log("Habilidad registrada:", resultado);
+
+                if (!respuesta.ok) {
+                    console.error("Error del servidor:", resultado);
+                }
+            } catch (error) {
+                console.error("Error al registrar habilidad:", error);
+            }
+        }
+    };
+
+    // Guardar todo
+    const guardarTodo = async () => {
+        const idHojaVida = await guardarHojavida();
+
+        if (!idHojaVida) {
+            return;
         }
 
+        await guardarformacion(idHojaVida);
+
+        await guardarCursos(idHojaVida);
+
+        for (const experiencia of persona.experiencias) {
+            const idExperiencia = await guardarExperiencia(
+                idHojaVida,
+                experiencia
+            );
+
+            if (idExperiencia) {
+                await guardarHabilidades(
+                    idExperiencia,
+                    experiencia.habilidades
+                );
+            }
+        }
+
+        alert("¡Hoja de vida registrada correctamente!");
     };
 
     return (
         <div className="contenedor">
-
             <Header />
 
             {/* PASO 1 */}
@@ -121,14 +281,11 @@ function App() {
                 <VistaPrevia
                     persona={persona}
                     anterior={() => setPaso(3)}
-                    guardarHojavida = {guardarhojavida}
-                    
+                    guardarHojavida={guardarTodo}
                 />
             )}
 
-
             <Footer />
-
         </div>
     );
 }
