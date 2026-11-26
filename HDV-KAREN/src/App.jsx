@@ -7,10 +7,28 @@ import FormularioDatos from "./components/FormularioDatos";
 import ExperienciaLaboral from "./components/FormularioExperiencia";
 import VistaPrevia from "./components/VistaPrevia";
 import Footer from "./components/Footer";
+import Login from "./components/login";
+import { cerrarSesion } from "../services/api";
 
 import "./App.css";
 
 function App() {
+
+    //estado de autentificar el usuario 
+    const [usuario,setusuario] = useState(() =>{
+        const guardado = localStorage.getItem(usuario);
+
+        return guardado ? JSON.parse(guardado): null;
+
+    });
+
+    const salir = () =>{
+        cerrarSesion();
+        setusuario(null);
+        setPaso(1);
+    }
+
+
     const [paso, setPaso] = useState(1);
 
     // Datos compartidos
@@ -245,7 +263,16 @@ function App() {
 
     return (
         <div className="contenedor">
+            {!usuario ? (
+
+                <Login onlogin = {setusuario}/>
+
+            ) : usuario.rol === "aprendiz" ? (
+
             <Header />
+            <h3>Bienvenido, {usuario.nombre}</h3>
+
+            <button onClick={salir}>Cerrar sesion</button>
 
             {/* PASO 1 */}
             {paso === 1 && (
