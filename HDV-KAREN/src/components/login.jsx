@@ -21,7 +21,7 @@ function NavigatorLogin({ onlogin }) {
         try {
             //enviar los datos a flask
             const respuesta = await iniciarSesion({
-                corero: correo.trim().toLowerCase(),
+                correo: correo.trim().toLowerCase(),
                 password: password
             });
             onlogin(respuesta.usuario);
@@ -36,19 +36,19 @@ function NavigatorLogin({ onlogin }) {
     };
 
     return(
-        <div class="login-container">
+        <div className="login-container">
             <h2>Inicio de sesión</h2>
 
             <form onSubmit={manejarLogin}>
                 <div className="form-group">
                 <label>Correo electronico</label>
-                <input type="email" value="correo" onChange={(e)=>
+                <input type="email" value={correo} onChange={(e)=>
                                                             setcorreo(e.target.value)
                                                             } required />
                 </div>
                 <div className="form-group">
                 <label>Contraseña</label>
-                <input type="password" value="password" onChange={(e)=>
+                <input type="password" value={password} onChange={(e)=>
                                                                 setpassword(e.target.value)
                                                                 } required />
                 </div>
@@ -63,4 +63,5 @@ function NavigatorLogin({ onlogin }) {
     );
 
 }
-export default login
+
+export default NavigatorLogin;

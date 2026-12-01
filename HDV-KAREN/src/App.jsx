@@ -15,12 +15,10 @@ import "./App.css";
 function App() {
 
     //estado de autentificar el usuario 
-    const [usuario,setusuario] = useState(() =>{
-        const guardado = localStorage.getItem(usuario);
-
-        return guardado ? JSON.parse(guardado): null;
-
-    });
+    const [usuario, setusuario] = useState(() => {
+    const guardado = localStorage.getItem("usuario");
+    return guardado ? JSON.parse(guardado) : null;
+});
 
     const salir = () =>{
         cerrarSesion();
@@ -269,50 +267,59 @@ function App() {
 
             ) : usuario.rol === "aprendiz" ? (
 
-            <Header />
-            <h3>Bienvenido, {usuario.nombre}</h3>
+            <>
 
-            <button onClick={salir}>Cerrar sesion</button>
+                <Header />
+                <h3>Bienvenido, {usuario.nombre}</h3>
 
-            {/* PASO 1 */}
-            {paso === 1 && (
-                <FormularioDatos
-                    persona={persona}
-                    setPersona={setPersona}
-                    siguiente={() => setPaso(2)}
-                />
+                <button onClick={salir}>Cerrar sesion</button>
+
+                {/* PASO 1 */}
+                {paso === 1 && (
+                    <FormularioDatos
+                        persona={persona}
+                        setPersona={setPersona}
+                        siguiente={() => setPaso(2)}
+                    />
+                )}
+
+                {/* PASO 2 */}
+                {paso === 2 && (
+                    <FormacionAcademica
+                        persona={persona}
+                        setPersona={setPersona}
+                        anterior={() => setPaso(1)}
+                        siguiente={() => setPaso(3)}
+                    />
+                )}
+
+                {/* PASO 3 */}
+                {paso === 3 && (
+                    <ExperienciaLaboral
+                        persona={persona}
+                        setPersona={setPersona}
+                        anterior={() => setPaso(2)}
+                        siguiente={() => setPaso(4)}
+                    />
+                )}
+
+                {/* PASO 4 */}
+                {paso === 4 && (
+                    <VistaPrevia
+                        persona={persona}
+                        anterior={() => setPaso(3)}
+                        guardarHojavida={guardarTodo}
+                    />
+                )}
+
+                <Footer />
+            </>
+            ) : (
+                <div>
+                    <h3>Rol no autorizado o panel diferente</h3>
+                    <button onClick={salir}>Cerrar Sesion</button>
+                </div>
             )}
-
-            {/* PASO 2 */}
-            {paso === 2 && (
-                <FormacionAcademica
-                    persona={persona}
-                    setPersona={setPersona}
-                    anterior={() => setPaso(1)}
-                    siguiente={() => setPaso(3)}
-                />
-            )}
-
-            {/* PASO 3 */}
-            {paso === 3 && (
-                <ExperienciaLaboral
-                    persona={persona}
-                    setPersona={setPersona}
-                    anterior={() => setPaso(2)}
-                    siguiente={() => setPaso(4)}
-                />
-            )}
-
-            {/* PASO 4 */}
-            {paso === 4 && (
-                <VistaPrevia
-                    persona={persona}
-                    anterior={() => setPaso(3)}
-                    guardarHojavida={guardarTodo}
-                />
-            )}
-
-            <Footer />
         </div>
     );
 }
